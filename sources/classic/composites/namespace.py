@@ -1,7 +1,7 @@
 from .wrappers import CacheWrapper, Factory, cached, no_cache
 
 
-class Namespace:
+class CachingNamespace:
     """
     Пространство имен, умеющее кешировать результаты фабрик,
     указанных в атрибутах, при вызове.
