@@ -1,6 +1,6 @@
 from typing import Callable
 
-Factory = Callable[[], object]
+Factory = Callable[[...], object]
 
 
 NOT_FOUND = object()
@@ -21,10 +21,10 @@ class cached(CacheWrapper):
     def __init__(self, factory: Factory):
         self.factory = factory
 
-    def __call__(self):
+    def __call__(self, *args, **kwargs):
         result = self.cache.get(self.factory, NOT_FOUND)
         if result is NOT_FOUND:
-            result = self.cache[self.factory] = self.factory()
+            result = self.cache[self.factory] = self.factory(*args, **kwargs)
         return result
 
 
@@ -37,5 +37,5 @@ class no_cache(CacheWrapper):
     def __init__(self, factory: Factory):
         self.factory = factory
 
-    def __call__(self):
-        return self.factory()
+    def __call__(self, *args, **kwargs):
+        return self.factory(*args, **kwargs)

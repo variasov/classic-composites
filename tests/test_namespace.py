@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from classic.composites import Namespace, cached, no_cache
+from classic.composites import CachingNamespace, cached, no_cache
 
 
 @dataclass
@@ -13,14 +13,14 @@ class OtherSomeObj:
     dep: SomeObj
 
 
-caching_ns = Namespace()
+caching_ns = CachingNamespace()
 caching_ns.some_obj = lambda: SomeObj(1)
 caching_ns.some_other_obj = lambda: OtherSomeObj(caching_ns.some_obj())
 caching_ns.some_other_obj_not_cached = no_cache(
     lambda: OtherSomeObj(caching_ns.some_obj())
 )
 
-not_caching_ns = Namespace(cache_by_default=False)
+not_caching_ns = CachingNamespace(cache_by_default=False)
 not_caching_ns.some_obj = lambda: SomeObj(1)
 not_caching_ns.some_other_obj = lambda: OtherSomeObj(caching_ns.some_obj())
 not_caching_ns.some_other_obj_cached = cached(

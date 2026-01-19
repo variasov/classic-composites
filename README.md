@@ -235,27 +235,28 @@ WORKER.listener = cache(lambda: worker.Listener(
 Класс Namespace умеет кешировать результаты фабрик по умолчанию:
 
 `composite.py`
+
 ```python
-from classic.composites import Namespace
+from classic.composites import CachingNamespace
 
 from example import db, app, api, worker
 
-DB = Namespace()
+DB = CachingNamespace()
 DB.interface = db.DBInterface
 DB.some_repo = lambda: db.SomeRepo()
 
-APP = Namespace()
+APP = CachingNamespace()
 APP.some_query = lambda: app.SomeQuery(DB.interface())
 APP.some_command = lambda: app.SomeCommand(DB.some_repo())
 APP.other_command = lambda: app.OtherCommand(DB.some_repo())
 
-API = Namespace()
+API = CachingNamespace()
 API.some_handler = lambda: api.SomeHandler(
     APP.some_query(), APP.some_command(),
 )
 API.wsgi_app = lambda: api.App(API.some_handler())
 
-WORKER = Namespace()
+WORKER = CachingNamespace()
 WORKER.listener = lambda: worker.Listener(
     APP.some_command(), APP.other_command(),
 )
@@ -264,10 +265,10 @@ WORKER.listener = lambda: worker.Listener(
 Выглядит очень похоже на вариант без кеша, только с кешем :)
 
 Также есть способ отключить кеш для нужной фабрики:
+
 ```python
-from classic.composites import Namespace, no_cache
+from classic.composites import CachingNamespace, no_cache
 
-
-DB = Namespace()
+DB = CachingNamespace()
 DB.some_obj = no_cache(lambda: 1)
 ```
